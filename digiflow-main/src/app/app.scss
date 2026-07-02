@@ -2,8 +2,6 @@
     display: flex;
     min-height: 100vh;
 
-    overflow: hidden;
-
     background: var(--bg-app);
     color: var(--text-primary);
 
@@ -23,8 +21,11 @@
 
 .content {
     flex: 1;
+    background: var(--bg-app);
+}
+
+.content-inner {
     padding: 20px;
     overflow-y: auto;
-
-    background: var(--bg-app);
+    height: 100%;
 }

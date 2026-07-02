@@ -121,6 +121,7 @@ button:active {
 .filtro-grupo {
   min-width: 200px;
   flex: 1 1 200px;
+  width: auto !important;
 }
 
 .filtro-grupo mat-form-field {
