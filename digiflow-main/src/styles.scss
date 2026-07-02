@@ -1,0 +1,145 @@
+@use '@angular/material' as mat;
+
+@font-face {
+  font-family: 'SF Pro Display';
+  src: url('/assets/fonts/SFProDisplay-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'SF Pro Display';
+  src: url('/assets/fonts/SFProDisplay-Medium.otf') format('opentype');
+  font-weight: 500;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'SF Pro Display';
+  src: url('/assets/fonts/SFProDisplay-Semibold.otf') format('opentype');
+  font-weight: 600;
+  font-style: normal;
+}
+
+html {
+  height: 100%;
+
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$blue-palette,
+      ),
+      typography: sf-pro-display,
+      density: 0,
+    )
+  );
+}
+
+body {
+  background: var(--bg-app);
+  color: var(--text-primary);
+
+  margin: 0;
+  min-height: 100vh;
+
+  font: var(--mat-sys-body-medium);
+  font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, sans-serif;
+
+  transition:
+    background-color .3s ease,
+    color .3s ease;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+app-root {
+  display: block;
+  min-height: 100vh;
+}
+
+.dark-mode {
+  color-scheme: dark;
+}
+
+.cdk-overlay-container {
+  position: fixed !important;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cdk-overlay-pane:not(.mat-mdc-select-panel) {
+  position: fixed !important;
+}
+
+.cdk-overlay-pane.mat-mdc-autocomplete-panel {
+  position: fixed !important;
+}
+
+// ── Tema CLARO — padrão no :root ─────────────────────────────────────────────
+:root {
+  color-scheme: light;
+
+  /* Backgrounds */
+  --bg-app:            #F5F7FA;
+  --bg-sidebar:        #282828;
+  --bg-card:           #FFFFFF;
+
+  /* FIX 3: variáveis de tabela adicionadas */
+  --bg-table-head:     #F1F5F9;
+  --bg-table-hover:    #F8FAFC;
+
+  /* Textos */
+  --text-primary:      #111827;
+  --text-secondary:    #E6EEF3;
+  --text-secondary-card: #64748B;
+
+  /* Bordas */
+  --border:            #E2E8F0;
+
+  /* Acento neon */
+  --accent:            #00E676;
+
+  /* FIX 6: cor do botão como variável */
+  --accent-blue:       #3b82f6;
+
+  /* Sombras */
+  --shadow:            0 4px 20px rgba(15, 23, 42, .08);
+}
+
+// ── Tema ESCURO ───────────────────────────────────────────────────────────────
+.dark-mode {
+
+  /* Backgrounds */
+  --bg-app:            #282828;
+  --bg-sidebar:        #151515;
+  --bg-card:           #151515;
+
+  /* FIX 3: variáveis de tabela no tema escuro */
+  --bg-table-head:     #282828;
+  --bg-table-hover:    #161a22;
+
+  /* Textos */
+  --text-primary:      #E6EEF3;
+  --text-secondary:    #9AA6B2;
+  --text-secondary-card: #9AA6B2;
+
+  /* Bordas */
+  --border:            #2e3135;
+
+  /* Acento neon */
+  --accent:            #00E676;
+
+  /* FIX 6: mantém a mesma variável no escuro */
+  --accent-blue:       #3b82f6;
+
+  /* Sombras */
+  --shadow:
+    0 0 0 1px rgba(255, 255, 255, .02),
+    0 10px 30px rgba(0, 0, 0, .4);
+}

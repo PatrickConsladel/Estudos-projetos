@@ -1,0 +1,19 @@
+{
+  "github.copilot.mcp.serverSampling.enabled": true,
+  "github.copilot.mcp.serverSampling.models": [
+    "claude-haiku-4.5",
+    "gpt-4.1",
+    "gpt-5-mini",
+    "raptor-mini",
+    "claude-sonnet-4.6",
+    "gpt-5.4"
+  ],
+  
+  "github.copilot.enabled": true,
+  "github.copilot.chat.enabled": true,
+  "github.copilot.inlineSuggest.enabled": true,
+  "github.copilot.editor.enableAutoCompletions": true,
+  
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "javascript.validate.enable": false
+}

@@ -1,0 +1,803 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlserver"
+  url = env("DATABASE_URL")
+}
+
+model Aditivo {
+  Id              Int            @id(map: "PK_Aditivo") @default(autoincrement())
+  DataInicio      DateTime?      @db.Date
+  DataFim         DateTime?      @db.Date
+  NomePDF         String?        @db.VarChar(255)
+  PdfPath         String?        @db.NVarChar(255)
+  CentroDeCustoId Int?
+  CreatedAt       DateTime
+  UpdatedAt       DateTime?
+  CentroDeCusto   CentroDeCusto? @relation(fields: [CentroDeCustoId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_Aditivo_CentroDeCusto")
+
+  @@index([CentroDeCustoId], map: "IX_Aditivo_CentroDeCustoId")
+}
+
+model CentroDeCusto {
+  Id                         Int                      @id(map: "PK_CentroDeCusto") @default(autoincrement())
+  Codigo                     String?                  @db.NVarChar(255)
+  Descricao                  String?                  @db.VarChar(100)
+  Logo                       String?                  @db.NVarChar(255)
+  NumeroContrato             String?                  @db.VarChar(100)
+  DataInicio                 DateTime?                @db.Date
+  DataFim                    DateTime?                @db.Date
+  EmpresaId                  Int?
+  TributacaoId               Int?
+  ClienteId                  Int?
+  PorcentagemContratual      Decimal?                 @db.Decimal(6, 5)
+  PorcentagemImpostoPrevisto Decimal?                 @db.Decimal(6, 5)
+  QuantidadeRenovada         Int?
+  NomePdf                    String?                  @db.VarChar(255)
+  PdfPath                    String?                  @db.NVarChar(255)
+  CreatedAt                  DateTime
+  UpdatedAt                  DateTime?
+  Aditivo                    Aditivo[]
+  Cliente                    Cliente?                 @relation(fields: [ClienteId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_CentroDeCusto_Cliente")
+  Tributacao                 Tributacao?              @relation(fields: [TributacaoId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_CentroDeCusto_Tributacao")
+  IndiceReajuste             IndiceReajuste[]
+  Medicao                    Medicao[]
+  PorcentagemConsorciada     PorcentagemConsorciada[]
+  Projeto                    Projeto[]
+  Servico                    Servico[]
+
+  @@index([ClienteId], map: "IX_CentroDeCusto_ClienteId")
+  @@index([Codigo], map: "IX_CentroDeCusto_Codigo")
+  @@index([EmpresaId], map: "IX_CentroDeCusto_EmpresaId")
+  @@index([TributacaoId], map: "IX_CentroDeCusto_TributacaoId")
+  @@index([Codigo], map: "IX_IDCentroDeCusto_CentroDeCusto")
+  @@index([Id], map: "IX_IDCentroDeCusto_Id_CentroDeCusto")
+}
+
+model Cliente {
+  Id            Int             @id(map: "PK_Cliente") @default(autoincrement())
+  CNPJ          String?         @db.VarChar(18)
+  Razao         String?         @db.VarChar(100)
+  Nfantasia     String?         @db.VarChar(100)
+  logradouro    String?         @db.VarChar(100)
+  Bairro        String?         @db.VarChar(100)
+  uf            String?         @db.VarChar(100)
+  Municipio     String?         @db.VarChar(100)
+  Cep           String?         @db.VarChar(100)
+  CreatedAt     DateTime
+  UpdatedAt     DateTime?
+  numero        String?         @db.VarChar(10)
+  complemento   String?         @db.VarChar(50)
+  CentroDeCusto CentroDeCusto[]
+  IDContrato    IDContrato[]
+}
+
+model CustoEquipamento {
+  Id                      Int          @id(map: "PK_Id_CustoEquipamento") @default(autoincrement())
+  Documento               String?      @db.VarChar(50)
+  MedicaoId               Int?
+  Data                    DateTime?    @db.Date
+  KM                      String?      @db.VarChar(35)
+  ProjetoId               Int?
+  FuncionarioId           Int?
+  VeiculoId               Int?
+  ProjetosExecutadosDia   Decimal?     @db.Decimal(18, 5)
+  ValorMensal             Decimal?     @db.Decimal(18, 5)
+  DiasUteis               Decimal?     @db.Decimal(18, 5)
+  CustoTotal              Decimal?     @db.Decimal(18, 5)
+  Observacao              String?      @db.VarChar(100)
+  CreatedAt               DateTime
+  UpdatedAt               DateTime?
+  MediaConsumoCombustivel Decimal?     @db.Decimal(18, 5)
+  Funcionario             Funcionario? @relation(fields: [FuncionarioId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_CustoEquipamento_FuncionarioId")
+  Medicao                 Medicao?     @relation(fields: [MedicaoId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_CustoEquipamento_Medicao")
+  Projeto                 Projeto?     @relation(fields: [ProjetoId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_CustoEquipamento_Projeto")
+  Veiculo                 Veiculo?     @relation(fields: [VeiculoId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_CustoEquipamento_VeiculoId")
+
+  @@index([FuncionarioId], map: "IX_CustoEquipamento_FuncionarioId")
+  @@index([MedicaoId], map: "IX_CustoEquipamento_MedicaoId")
+  @@index([ProjetoId], map: "IX_CustoEquipamento_ProjetoId")
+  @@index([VeiculoId], map: "IX_CustoEquipamento_VeiculoId")
+}
+
+model CustoSubServico {
+  Id           Int         @id(map: "PK_CustoServico") @default(autoincrement())
+  SubServicoId Int?
+  ProdutoId    Int?
+  Consumo      Decimal?    @db.Decimal(18, 5)
+  CreatedAt    DateTime
+  UpdatedAt    DateTime?
+  Produto      Produto?    @relation(fields: [ProdutoId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_CustoSubServico_Produto")
+  SubServico   SubServico? @relation(fields: [SubServicoId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_CustoSubServico_SubServico")
+}
+
+model Despesa {
+  Id              Int            @id(map: "PK_Id_Despesas") @default(autoincrement())
+  MedicaoId       Int?
+  NaturezaId      Int?
+  FornecedorId    Int?
+  Historico       String?        @db.VarChar(255)
+  NumeroDocumento String?        @db.VarChar(100)
+  TipoDeDoc       String?        @db.VarChar(50)
+  DataEntrada     DateTime?      @db.Date
+  DataVencimento  DateTime?      @db.Date
+  DataPagamento   DateTime?      @db.Date
+  ValorBruto      Decimal?       @db.Decimal(18, 5)
+  ValorTitulo     Decimal?       @db.Decimal(18, 5)
+  Desconto        Decimal?       @db.Decimal(18, 5)
+  Multa           Decimal?       @db.Decimal(18, 5)
+  Juros           Decimal?       @db.Decimal(18, 5)
+  ValorPago       Decimal?       @db.Decimal(18, 5)
+  EmpresaId       Int?
+  ArquivoPDF      String?        @db.NVarChar(255)
+  NomePDF         String?        @db.VarChar(255)
+  Observacao      String?        @db.VarChar(100)
+  TipoDocumentoId Int?
+  CreatedAt       DateTime
+  UpdatedAt       DateTime?
+  Empresa         Empresa?       @relation(fields: [EmpresaId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_Despesa_Empresa")
+  Fornecedor      Fornecedor?    @relation(fields: [FornecedorId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_Despesa_Fornecedor")
+  Medicao         Medicao?       @relation(fields: [MedicaoId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_Despesa_Medicao")
+  Natureza        Natureza?      @relation(fields: [NaturezaId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_Despesa_Natureza")
+  TipoDocumento   TipoDocumento? @relation(fields: [TipoDocumentoId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_Despesa_TipoDocumento")
+
+  @@index([DataPagamento, FornecedorId], map: "IX_Despesa_Data_Fornecedor")
+  @@index([DataPagamento], map: "IX_Despesa_DataPagamento")
+  @@index([FornecedorId], map: "IX_Despesa_FornecedorId")
+  @@index([MedicaoId], map: "IX_Despesa_MedicaoId")
+  @@index([NaturezaId], map: "IX_Despesa_NaturezaId")
+  @@index([DataPagamento, FornecedorId], map: "IX_DespesaConsorciada_Data_Fornecedor")
+  @@index([DataPagamento], map: "IX_DespesaConsorciada_DataPagamento")
+  @@index([FornecedorId], map: "IX_DespesaConsorciada_FornecedorId")
+  @@index([MedicaoId], map: "IX_DespesaConsorciada_MedicaoId")
+  @@index([NaturezaId], map: "IX_DespesaConsorciada_NaturezaId")
+}
+
+model DespesaConsorciada {
+  Id              Int            @id(map: "PK__DespesaC__3214EC07A1CE23B9") @default(autoincrement())
+  MedicaoId       Int?
+  NaturezaId      Int?
+  FornecedorId    Int?
+  Historico       String?        @db.VarChar(255)
+  NumeroDocumento String?        @db.NVarChar(100)
+  TipoDocumentoId Int?
+  DataEntrada     DateTime?      @db.Date
+  DataVencimento  DateTime?      @db.Date
+  DataPagamento   DateTime?      @db.Date
+  ValorBruto      Decimal?       @db.Decimal(18, 5)
+  ValorTitulo     Decimal?       @db.Decimal(18, 5)
+  Desconto        Decimal?       @db.Decimal(18, 5)
+  Multa           Decimal?       @db.Decimal(18, 5)
+  Juros           Decimal?       @db.Decimal(18, 5)
+  ValorPago       Decimal?       @db.Decimal(18, 5)
+  EmpresaId       Int?
+  ArquivoPdf      String?        @db.NVarChar(Max)
+  NomePdf         String?        @db.VarChar(255)
+  Observacao      String?        @db.VarChar(100)
+  CreatedAt       DateTime
+  UpdatedAt       DateTime?
+  Empresa         Empresa?       @relation(fields: [EmpresaId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_DespesaConsorciada_Empresa")
+  Fornecedor      Fornecedor?    @relation(fields: [FornecedorId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_DespesaConsorciada_Fornecedor")
+  Medicao         Medicao?       @relation(fields: [MedicaoId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_DespesaConsorciada_Medicao")
+  Natureza        Natureza?      @relation(fields: [NaturezaId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_DespesaConsorciada_Natureza")
+  TipoDocumento   TipoDocumento? @relation(fields: [TipoDocumentoId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_DespesaConsorciada_TipoDocumento")
+}
+
+model Empresa {
+  Id                     Int                      @id(map: "PK_Empresas") @default(autoincrement())
+  NomeEmpresa            String?                  @db.VarChar(25)
+  CNPJ                   String?                  @db.VarChar(18)
+  Tipo                   String?                  @db.VarChar(25)
+  CreatedAt              DateTime
+  UpdatedAt              DateTime?
+  Nfantasia              String?                  @db.VarChar(100)
+  logradouro             String?                  @db.VarChar(150)
+  numero                 String?                  @db.VarChar(10)
+  complemento            String?                  @db.VarChar(50)
+  Bairro                 String?                  @db.VarChar(100)
+  UF                     String?                  @db.VarChar(100)
+  Municipio              String?                  @db.VarChar(100)
+  Cep                    String?                  @db.Char(9)
+  Despesa                Despesa[]
+  DespesaConsorciada     DespesaConsorciada[]
+  FaturamentoConsorciada FaturamentoConsorciada[]
+  IDContrato             IDContrato[]
+  PorcentagemConsorciada PorcentagemConsorciada[]
+}
+
+model Familia {
+  Id          Int          @id(map: "PKFamilia") @default(autoincrement())
+  NomeFamilia String?      @db.VarChar(50)
+  GrupoId     Int?
+  CreatedAt   DateTime
+  UpdatedAt   DateTime?
+  Grupo       Grupo?       @relation(fields: [GrupoId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_Familia_Grupo")
+  Servico     Servico[]
+  SubServico  SubServico[]
+}
+
+model FaturamentoConsorciada {
+  ID            Int       @id(map: "PKFaturamentoConsorciada_ID") @default(autoincrement())
+  MedicaoId     Int?
+  EmpresaId     Int?
+  ValorFaturado Decimal?  @db.Decimal(18, 5)
+  Observacoes   String?   @db.VarChar(100)
+  CreatedAt     DateTime
+  UpdatedAt     DateTime?
+  Medicao       Medicao?  @relation(fields: [MedicaoId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_FaturamentoConsorciada_Medicao")
+  Empresa       Empresa?  @relation(fields: [EmpresaId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_FaturamentoConsorciada_Projeto")
+
+  @@index([EmpresaId], map: "IX_FaturamentoConsorciada_EmpresaId")
+  @@index([MedicaoId], map: "IX_FaturamentoConsorciada_MedicaoId")
+}
+
+model Fornecedor {
+  Id                 Int                  @id(map: "PK_idFornecedor") @default(autoincrement())
+  CNPJ               String?              @db.VarChar(18)
+  RazaoSocial        String?              @db.VarChar(255)
+  NomeFantasia       String?              @db.VarChar(255)
+  CreatedAt          DateTime
+  UpdatedAt          DateTime?
+  Despesa            Despesa[]
+  DespesaConsorciada DespesaConsorciada[]
+
+  @@index([CNPJ], map: "IX_Fornecedor_Cnpj")
+}
+
+model Funcao {
+  Id          Int           @id(map: "PK__Funcao__3214EC072D3F17D3") @default(autoincrement())
+  Funcao      String?       @db.VarChar(150)
+  Salario     Decimal?      @db.Decimal(18, 5)
+  CreatedAt   DateTime
+  UpdatedAt   DateTime?
+  Funcionario Funcionario[]
+}
+
+model Funcionario {
+  Id                                             Int                @id(map: "PK_Funcionarios") @default(autoincrement())
+  Chapa                                          String?            @db.VarChar(15)
+  Nome                                           String?            @db.VarChar(255)
+  DataAdmissao                                   DateTime?          @db.Date
+  Funcao                                         String?            @db.VarChar(100)
+  Salario                                        Decimal?           @db.Decimal(18, 5)
+  Funcaoid                                       Int?
+  CreatedAt                                      DateTime
+  UpdatedAt                                      DateTime?
+  CustoEquipamento                               CustoEquipamento[]
+  FuncaoRel                                      Funcao?            @relation(fields: [Funcaoid], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_Funcionario_Funcao")
+  MaoDeObra_MaoDeObra_EncarregadoIdToFuncionario MaoDeObra[]        @relation("MaoDeObra_EncarregadoIdToFuncionario")
+  MaoDeObra_MaoDeObra_FuncionarioIdToFuncionario MaoDeObra[]        @relation("MaoDeObra_FuncionarioIdToFuncionario")
+  Producao                                       Producao[]
+
+  @@index([Chapa], map: "IX_Funcionario_Chapa")
+  @@index([Funcaoid], map: "IX_Funcionario_Funcaoid")
+}
+
+model Grupo {
+  Id        Int       @id(map: "PKGrupo") @default(autoincrement())
+  NomeGrupo String?   @db.VarChar(50)
+  CreatedAt DateTime
+  UpdatedAt DateTime?
+  Familia   Familia[]
+}
+
+model IDContrato {
+  Id_Contrato                Int         @id(map: "PK_Contrato") @default(autoincrement())
+  NumeroContrato             String?     @db.VarChar(100)
+  DataInicio                 DateTime?   @db.Date
+  DataFim                    DateTime?   @db.Date
+  Id_Empresa                 Int?
+  Id_Tributacao              Int?
+  Id_Cliente                 Int?
+  PorcentagemContratual      Decimal?    @db.Decimal(6, 5)
+  PorcentagemImpostoPrevisto Decimal?    @db.Decimal(6, 5)
+  QuantidadeRenovada         Int?
+  NomePDF                    String?     @db.VarChar(150)
+  PDFBase64                  String?     @db.NVarChar(Max)
+  Cliente                    Cliente?    @relation(fields: [Id_Cliente], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_Contrato_Cliente")
+  Empresa                    Empresa?    @relation(fields: [Id_Empresa], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_Contrato_Empresa")
+  Tributacao                 Tributacao? @relation(fields: [Id_Tributacao], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_Contrato_Tributacao")
+}
+
+model IndiceReajuste {
+  Id              Int            @id(map: "PK_IndiceReajuste") @default(autoincrement())
+  Nome            String?        @db.VarChar(25)
+  Descricao       String?        @db.VarChar(150)
+  Valor           Decimal?       @db.Decimal(18, 8)
+  CentroDeCustoId Int?
+  CreatedAt       DateTime
+  UpdatedAt       DateTime?
+  CentroDeCusto   CentroDeCusto? @relation(fields: [CentroDeCustoId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_IndiceReajuste_CentroDeCusto")
+  Servico         Servico[]
+
+  @@index([CentroDeCustoId], map: "IX_IndiceReajuste_CentroDeCustoId")
+}
+
+model LocalPrestacao {
+  Id              Int               @id(map: "PK_LocalPrestacao") @default(autoincrement())
+  NomeMunicipio   String?           @db.VarChar(150)
+  PorcentagemISS  Decimal?          @db.Decimal(6, 5)
+  CreatedAt       DateTime
+  UpdatedAt       DateTime?
+  NotaFaturamento NotaFaturamento[]
+}
+
+model MaoDeObra {
+  Id                                               Int          @id(map: "PK_Id_MaoDeObra") @default(autoincrement())
+  Documento                                        String?      @db.VarChar(50)
+  MedicaoId                                        Int?
+  Data                                             DateTime?    @db.Date
+  KM                                               String?      @db.VarChar(35)
+  ProjetoId                                        Int?
+  FuncionarioId                                    Int?
+  ProjetosExecutadosDia                            Decimal?     @db.Decimal(18, 5)
+  Salario                                          Decimal?     @db.Decimal(18, 5)
+  DiasUteis                                        Decimal?     @db.Decimal(18, 5)
+  TotalPorDia                                      Decimal?     @db.Decimal(18, 5)
+  Periculosidade                                   String?      @db.VarChar(10)
+  ValorPericulosidade                              Decimal?     @db.Decimal(18, 5)
+  AdicionalNoturno                                 String?      @db.VarChar(10)
+  ValorAdicionalNoturno                            Decimal?     @db.Decimal(18, 5)
+  HoraExtra                                        String?      @db.VarChar(10)
+  PercentualHoraExtra                              Decimal?     @db.Decimal(18, 5)
+  HorasExtras                                      Decimal?     @db.Decimal(18, 5)
+  TotalHoraExtra                                   Decimal?     @db.Decimal(18, 5)
+  DSR                                              Decimal?     @db.Decimal(18, 5)
+  INSS                                             Decimal?     @db.Decimal(18, 5)
+  FGTS                                             Decimal?     @db.Decimal(18, 5)
+  SeguroVida                                       Decimal?     @db.Decimal(18, 5)
+  InstitutoPaulista                                Decimal?     @db.Decimal(18, 5)
+  Seconci                                          Decimal?     @db.Decimal(18, 5)
+  ValeTransporte                                   Decimal?     @db.Decimal(18, 5)
+  ValeRefeicao                                     Decimal?     @db.Decimal(18, 5)
+  ValoresPagos                                     Decimal?     @db.Decimal(18, 5)
+  Ferias                                           Decimal?     @db.Decimal(18, 5)
+  DecimoTerceiro                                   Decimal?     @db.Decimal(18, 5)
+  AvisoPrevio                                      Decimal?     @db.Decimal(18, 5)
+  MultaFGTS                                        Decimal?     @db.Decimal(18, 5)
+  EncargosProvisoes                                Decimal?     @db.Decimal(18, 5)
+  TotalProvisoes                                   Decimal?     @db.Decimal(18, 5)
+  CustoTotal                                       Decimal?     @db.Decimal(18, 5)
+  Observacao                                       String?      @db.VarChar(100)
+  Viagem                                           String?      @db.VarChar(10)
+  CreatedAt                                        DateTime
+  UpdatedAt                                        DateTime?
+  EncarregadoId                                    Int?
+  Funcionario_MaoDeObra_EncarregadoIdToFuncionario Funcionario? @relation("MaoDeObra_EncarregadoIdToFuncionario", fields: [EncarregadoId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_MaoDeObra_Encarregado")
+  Funcionario_MaoDeObra_FuncionarioIdToFuncionario Funcionario? @relation("MaoDeObra_FuncionarioIdToFuncionario", fields: [FuncionarioId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_MaoDeObra_FuncionarioId")
+  Medicao                                          Medicao?     @relation(fields: [MedicaoId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_MaoDeObra_Medicao")
+  Projeto                                          Projeto?     @relation(fields: [ProjetoId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_MaoDeObra_Projeto")
+
+  @@index([Data], map: "IX_MaoDeObra_Data")
+  @@index([FuncionarioId], map: "IX_MaoDeObra_FuncionarioId")
+  @@index([MedicaoId], map: "IX_MaoDeObra_MedicaoId")
+  @@index([ProjetoId], map: "IX_MaoDeObra_ProjetoId")
+}
+
+model Medicao {
+  Id                     Int                      @id(map: "PK_Medicao") @default(autoincrement())
+  Numero                 Int?
+  DataInicio             DateTime?                @db.Date
+  DataFim                DateTime?                @db.Date
+  CentroDeCustoId        Int?
+  NomePDF                String?                  @db.VarChar(255)
+  PdfPath                String?                  @db.NVarChar(255)
+  CreatedAt              DateTime
+  UpdatedAt              DateTime?
+  CustoEquipamento       CustoEquipamento[]
+  Despesa                Despesa[]
+  DespesaConsorciada     DespesaConsorciada[]
+  FaturamentoConsorciada FaturamentoConsorciada[]
+  MaoDeObra              MaoDeObra[]
+  CentroDeCusto          CentroDeCusto?           @relation(fields: [CentroDeCustoId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_Medicao_CentroDeCusto")
+  MedicaoServico         MedicaoServico[]
+  NotaFaturamento        NotaFaturamento[]
+  Producao               Producao[]
+  ProjetoPago            ProjetoPago[]
+
+  @@index([CentroDeCustoId], map: "IX_Medicao_CentroDeCustoId")
+  @@index([Numero], map: "IX_Medicao_Numero")
+}
+
+model MedicaoServico {
+  Id                         Int       @id(map: "PK_Id_Medicao") @default(autoincrement())
+  MedicaoId                  Int?
+  ServicoId                  Int?
+  QuantidadeMedida           Decimal?  @db.Decimal(18, 5)
+  PrecoUnitario              Decimal?  @db.Decimal(18, 5)
+  CustoUnitario              Decimal?  @db.Decimal(18, 5)
+  CustoTotal                 Decimal?  @db.Decimal(18, 5)
+  TotalSemReajuste           Decimal?  @db.Decimal(18, 5)
+  ValorIndice                Decimal?  @db.Decimal(18, 8)
+  Reajuste                   Decimal?  @db.Decimal(18, 5)
+  TotalComReajuste           Decimal?  @db.Decimal(18, 5)
+  Recalculo                  Decimal?  @db.Decimal(18, 5)
+  PercentualDescontoReajuste Decimal?  @db.Decimal(18, 5)
+  PercentualDescontoMedido   Decimal?  @db.Decimal(18, 5)
+  DescontoReajuste           Decimal?  @db.Decimal(18, 5)
+  DescontoMedido             Decimal?  @db.Decimal(18, 5)
+  Resultado                  Decimal?  @db.Decimal(18, 5)
+  Observacao                 String?   @db.VarChar(100)
+  CreatedAt                  DateTime
+  UpdatedAt                  DateTime?
+  Medicao                    Medicao?  @relation(fields: [MedicaoId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_MedicaoServico_Medicao")
+  Servico                    Servico?  @relation(fields: [ServicoId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_MedicaoServico_Servico")
+
+  @@index([MedicaoId], map: "IX_MedicaoServico_MedicaoId")
+  @@index([ServicoId], map: "IX_MedicaoServico_ServicoId")
+}
+
+model Natureza {
+  Id                 Int                  @id(map: "PK_Natureza") @default(autoincrement())
+  Codigo             String?              @db.VarChar(100)
+  Descricao          String?              @db.VarChar(100)
+  CreatedAt          DateTime
+  UpdatedAt          DateTime?
+  Despesa            Despesa[]
+  DespesaConsorciada DespesaConsorciada[]
+
+  @@index([Codigo], map: "IX_Natureza_Codigo")
+}
+
+model NivelAcesso {
+  Id        Int       @id(map: "PK__NivelAce__3214EC078FE7BD93") @default(autoincrement())
+  Nome      String    @db.VarChar(20)
+  CreatedAt DateTime
+  UpdatedAt DateTime?
+  Usuario   Usuario[]
+}
+
+model NotaFaturamento {
+  Id               Int             @id(map: "PK_Id_NotaFaturamento") @default(autoincrement())
+  MedicaoId        Int?
+  NumeroDocumento  String?         @db.VarChar(100)
+  TipoDeDoc        String?         @db.VarChar(50)
+  LocalPrestacaoId Int?
+  DataEmissao      DateTime?       @db.Date
+  DataPagamento    DateTime?       @db.Date
+  ValorFaturado    Decimal?        @db.Decimal(18, 5)
+  IR               Decimal?        @db.Decimal(18, 5)
+  AdicionalIR      Decimal?        @db.Decimal(18, 5)
+  CSLL             Decimal?        @db.Decimal(18, 5)
+  PIS              Decimal?        @db.Decimal(18, 5)
+  COFINS           Decimal?        @db.Decimal(18, 5)
+  ISS              Decimal?        @db.Decimal(18, 5)
+  TotalImpostos    Decimal?        @db.Decimal(18, 5)
+  ValorRecebido    Decimal?        @db.Decimal(18, 5)
+  ArquivoPDF       String?         @db.NVarChar(255)
+  NomePDF          String?         @db.VarChar(255)
+  Observacao       String?         @db.VarChar(100)
+  TipoDocumentoId  Int?
+  CreatedAt        DateTime
+  UpdatedAt        DateTime?
+  LocalPrestacao   LocalPrestacao? @relation(fields: [LocalPrestacaoId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_NotaFaturamento_LocalPrestacao")
+  Medicao          Medicao?        @relation(fields: [MedicaoId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_NotaFaturamento_Medicao")
+  TipoDocumento    TipoDocumento?  @relation(fields: [TipoDocumentoId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_NotaFaturamento_TipoDocumento")
+
+  @@index([DataPagamento], map: "IX_NotaFaturamento_DataPagamento")
+  @@index([LocalPrestacaoId], map: "IX_NotaFaturamento_LocalPrestacaoId")
+  @@index([MedicaoId], map: "IX_NotaFaturamento_MedicaoId")
+  @@index([TipoDocumentoId], map: "IX_NotaFaturamento_TipoDocumentoId")
+}
+
+model PorcentagemConsorciada {
+  Id                    Int            @id(map: "PK_PorcentagemConsorciada") @default(autoincrement())
+  CentroDeCustoId       Int?
+  EmpresaId             Int?
+  PorcentagemContratual Decimal?       @db.Decimal(6, 5)
+  CreatedAt             DateTime
+  UpdatedAt             DateTime?
+  CentroDeCusto         CentroDeCusto? @relation(fields: [CentroDeCustoId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_PorcentagemConsorciada_CentroDeCusto")
+  Empresa               Empresa?       @relation(fields: [EmpresaId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_PorcentagemConsorciada_Empresa")
+
+  @@index([CentroDeCustoId], map: "IX_PorcentagemConsorciada_CentroDeCustoId")
+  @@index([EmpresaId], map: "IX_PorcentagemConsorciada_EmpresaId")
+}
+
+model PrevisaoProjeto {
+  Id                   Int         @id(map: "PK_Id") @default(autoincrement())
+  ProjetoId            Int?
+  ServicoId            Int?
+  SubServicoId         Int?
+  QuantidadeSubServico Decimal?    @db.Decimal(18, 5)
+  M2UN                 Decimal?    @db.Decimal(18, 5)
+  QuantidadePrevista   Decimal?    @db.Decimal(18, 5)
+  ValorIndice          Decimal?    @db.Decimal(18, 8)
+  PrecoUnitario        Decimal?    @db.Decimal(18, 5)
+  CustoUnitario        Decimal?    @db.Decimal(18, 5)
+  CustoTotal           Decimal?    @db.Decimal(18, 5)
+  TotalSemReajuste     Decimal?    @db.Decimal(18, 5)
+  Reajuste             Decimal?    @db.Decimal(18, 5)
+  TotalComReajuste     Decimal?    @db.Decimal(18, 5)
+  Observacao           String?     @db.VarChar(100)
+  CreatedAt            DateTime
+  UpdatedAt            DateTime?
+  Projeto              Projeto?    @relation(fields: [ProjetoId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_PrevisaoProjeto_Projeto")
+  Servico              Servico?    @relation(fields: [ServicoId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_PrevisaoProjeto_Servico")
+  SubServico           SubServico? @relation(fields: [SubServicoId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_PrevisaoProjeto_SubServico")
+
+  @@index([ProjetoId], map: "IX_PrevisaoProjeto_ProjetoId")
+  @@index([ServicoId], map: "IX_PrevisaoProjeto_ServicoId")
+  @@index([SubServicoId], map: "IX_PrevisaoProjeto_SubServicoId")
+}
+
+model Producao {
+  Id                        Int           @id(map: "PK_Id_Producao") @default(autoincrement())
+  TipoMaoDeObra             String?       @db.VarChar(60)
+  Documento                 String?       @db.NVarChar(50)
+  MedicaoId                 Int?
+  Data                      DateTime?     @db.Date
+  KM                        String?       @db.VarChar(35)
+  ProjetoId                 Int?
+  FuncionarioId             Int?
+  TerceirizadaId            Int?
+  ServicoId                 Int?
+  SubServicoId              Int?
+  QuantidadeSubServico      Decimal?      @db.Decimal(18, 5)
+  M2UN                      Decimal?      @db.Decimal(18, 5)
+  QuantidadeMedida          Decimal?      @db.Decimal(18, 5)
+  PrecoUnitario             Decimal?      @db.Decimal(18, 5)
+  PrecoUnitarioTerceirizado Decimal?      @db.Decimal(18, 5)
+  ValorIndice               Decimal?      @db.Decimal(18, 8)
+  CustoUnitario             Decimal?      @db.Decimal(18, 5)
+  CustoTotal                Decimal?      @db.Decimal(18, 5)
+  TotalSemReajuste          Decimal?      @db.Decimal(18, 5)
+  Reajuste                  Decimal?      @db.Decimal(18, 5)
+  TotalComReajuste          Decimal?      @db.Decimal(18, 5)
+  Status                    String?       @db.VarChar(100)
+  Observacoes               String?       @db.VarChar(100)
+  CreatedAt                 DateTime
+  UpdatedAt                 DateTime?
+  Funcionario               Funcionario?  @relation(fields: [FuncionarioId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_Producao_Funcionario")
+  Servico                   Servico?      @relation(fields: [ServicoId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_Producao_Servico")
+  SubServico                SubServico?   @relation(fields: [SubServicoId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_Producao_SubServico")
+  Terceirizada              Terceirizada? @relation(fields: [TerceirizadaId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_Producao_Terceirizada")
+  Medicao                   Medicao?      @relation(fields: [MedicaoId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_Producaoo_Medicao")
+  Projeto                   Projeto?      @relation(fields: [ProjetoId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_Producaoo_Projeto")
+
+  @@index([Data], map: "IX_Producao_Data")
+  @@index([FuncionarioId, Data], map: "IX_Producao_Funcionario_Data")
+  @@index([FuncionarioId], map: "IX_Producao_FuncionarioId")
+  @@index([MedicaoId, ProjetoId, Data], map: "IX_Producao_Medicao_Projeto_Data")
+  @@index([MedicaoId], map: "IX_Producao_MedicaoId")
+  @@index([ProjetoId], map: "IX_Producao_ProjetoId")
+  @@index([ServicoId], map: "IX_Producao_ServicoId")
+  @@index([TerceirizadaId], map: "IX_Producao_TerceirizadaId")
+}
+
+model Produto {
+  Id                Int               @id(map: "PK_Produto") @default(autoincrement())
+  Codigo            String?           @db.VarChar(25)
+  Descricao         String?           @db.VarChar(255)
+  Unidade           String?           @db.VarChar(35)
+  Preco             Decimal?          @db.Decimal(18, 5)
+  UnidadeDeMedidaId Int?
+  CreatedAt         DateTime
+  UpdatedAt         DateTime?
+  CustoSubServico   CustoSubServico[]
+  UnidadeDeMedida   UnidadeDeMedida?  @relation(fields: [UnidadeDeMedidaId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_Produto_Unidade")
+
+  @@index([UnidadeDeMedidaId], map: "IX_Produto_UnidadeDeMedidaId")
+}
+
+model Projeto {
+  Id               Int                @id(map: "PK_Id_Projeto") @default(autoincrement())
+  CentroDeCustoId  Int?
+  Projeto          String?            @db.NVarChar(255)
+  OrdemServico     String?            @db.NVarChar(100)
+  Local            String?            @db.NVarChar(255)
+  Latitude         Decimal?           @db.Decimal(11, 8)
+  Longitude        Decimal?           @db.Decimal(11, 8)
+  Plotagem         String?            @db.NVarChar(10)
+  DataEntrega      DateTime?          @db.Date
+  Prazo            DateTime?          @db.Date
+  Observacao       String?            @db.NVarChar(255)
+  Status           String?            @db.NVarChar(255)
+  StatusId         Int?
+  CreatedAt        DateTime
+  UpdatedAt        DateTime?
+  CustoEquipamento CustoEquipamento[]
+  MaoDeObra        MaoDeObra[]
+  PrevisaoProjeto  PrevisaoProjeto[]
+  Producao         Producao[]
+  CentroDeCusto    CentroDeCusto?     @relation(fields: [CentroDeCustoId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_Projeto_CentroDeCusto")
+  StatusRel        Status?            @relation(fields: [StatusId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_Projeto_Status")
+  ProjetoPago      ProjetoPago[]
+
+  @@index([Id], map: "IX_IDProjetos_Id_Projeto")
+  @@index([CentroDeCustoId], map: "IX_Projeto_CentroDeCustoId")
+  @@index([StatusId], map: "IX_Projeto_statusId")
+}
+
+model ProjetoPago {
+  Id                   Int         @id(map: "PK_ID_ProjetosPagos") @default(autoincrement())
+  MedicaoId            Int?
+  ProjetoId            Int?
+  ServicoId            Int?
+  SubServicoId         Int?
+  QuantidadeSubServico Decimal?    @db.Decimal(18, 5)
+  M2UN                 Decimal?    @db.Decimal(18, 5)
+  PrecoUnitario        Decimal?    @db.Decimal(18, 5)
+  QuantidadeMedida     Decimal?    @db.Decimal(18, 5)
+  TotalSemReajuste     Decimal?    @db.Decimal(18, 5)
+  ValorIndice          Decimal?    @db.Decimal(18, 8)
+  Reajuste             Decimal?    @db.Decimal(18, 5)
+  TotalComReajuste     Decimal?    @db.Decimal(18, 5)
+  Observacoes          String?     @db.VarChar(100)
+  CreatedAt            DateTime
+  UpdatedAt            DateTime?
+  Medicao              Medicao?    @relation(fields: [MedicaoId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_ProjetoPago_Medicao")
+  Projeto              Projeto?    @relation(fields: [ProjetoId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_ProjetoPago_Projeto")
+  Servico              Servico?    @relation(fields: [ServicoId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_ProjetoPago_Servico")
+  SubServico           SubServico? @relation(fields: [SubServicoId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_ProjetoPago_SubServico")
+
+  @@index([MedicaoId], map: "IX_ProjetoPago_MedicaoId")
+  @@index([ProjetoId], map: "IX_ProjetoPago_ProjetoId")
+  @@index([ServicoId], map: "IX_ProjetoPago_ServicoId")
+  @@index([SubServicoId], map: "IX_ProjetoPago_SubServicoId")
+}
+
+model Servico {
+  Id                   Int                   @id(map: "PK_ItensContratual") @default(autoincrement())
+  Codigo               String?               @db.VarChar(60)
+  Descricao            String?               @db.VarChar(Max)
+  CentroDeCustoId      Int?
+  IndiceReajusteId     Int?
+  UnidadeDeMedida      String?               @db.VarChar(35)
+  PrecoUnitario        Decimal?              @db.Decimal(18, 5)
+  QuantidadeContratual Decimal?              @db.Decimal(18, 5)
+  FamiliaId            Int?
+  UnidadeDeMedidaId    Int?
+  CreatedAt            DateTime
+  UpdatedAt            DateTime?
+  MedicaoServico       MedicaoServico[]
+  PrevisaoProjeto      PrevisaoProjeto[]
+  Producao             Producao[]
+  ProjetoPago          ProjetoPago[]
+  CentroDeCusto        CentroDeCusto?        @relation(fields: [CentroDeCustoId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_Servico_CentroDeCusto")
+  Familia              Familia?              @relation(fields: [FamiliaId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_Servico_Familia")
+  IndiceReajuste       IndiceReajuste?       @relation(fields: [IndiceReajusteId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_Servico_IndiceReajuste")
+  UnidadeDeMedidaRel   UnidadeDeMedida?      @relation(fields: [UnidadeDeMedidaId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_Servico_Unidade")
+  ServicoParaTerceiro  ServicoParaTerceiro[]
+
+  @@index([CentroDeCustoId], map: "IX_IDItensContratual_Id_CentroDeCusto")
+  @@index([Id], map: "IX_IDItensContratual_Id_Servico")
+  @@index([CentroDeCustoId], map: "IX_Servico_CentroDeCustoId")
+  @@index([FamiliaId], map: "IX_Servico_FamiliaId")
+  @@index([IndiceReajusteId], map: "IX_Servico_IndiceReajusteId")
+  @@index([UnidadeDeMedidaId], map: "IX_Servico_UnidadeDeMedidaId")
+}
+
+model ServicoParaTerceiro {
+  Id             Int           @id(map: "PK__ServicoP__3214EC07BC79C504") @default(autoincrement())
+  TerceirizadaId Int?
+  ServicoId      Int?
+  PrecoUnitario  Decimal?      @db.Decimal(18, 5)
+  CreatedAt      DateTime
+  UpdatedAt      DateTime?
+  Servico        Servico?      @relation(fields: [ServicoId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_ServicoParaTerceiro_Projeto")
+  Terceirizada   Terceirizada? @relation(fields: [TerceirizadaId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_ServicoParaTerceiro_Terceirizada")
+
+  @@index([ServicoId], map: "UX_ServicoParaTerceiro_Servico")
+  @@index([TerceirizadaId], map: "UX_ServicoParaTerceiro_Terceirizada")
+}
+
+model Status {
+  Id              Int       @id(map: "PK__Status__3214EC07E5B25C76") @default(autoincrement())
+  DescricaoStatus String?   @unique(map: "UX_Status_DescricaoStatus") @db.VarChar(50)
+  CreatedAt       DateTime
+  UpdatedAt       DateTime?
+  Projeto         Projeto[]
+}
+
+model SubServico {
+  Id                Int               @id(map: "PK_SubServico") @default(autoincrement())
+  Descricao         String?           @db.VarChar(150)
+  Unidade           String?           @db.VarChar(35)
+  Quantidade        Decimal?          @db.Decimal(18, 5)
+  Foto              String?           @db.NVarChar(255)
+  FamiliaId         Int?
+  UnidadeDeMedidaId Int?
+  CreatedAt         DateTime
+  UpdatedAt         DateTime?
+  CustoSubServico   CustoSubServico[]
+  PrevisaoProjeto   PrevisaoProjeto[]
+  Producao          Producao[]
+  ProjetoPago       ProjetoPago[]
+  Familia           Familia?          @relation(fields: [FamiliaId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_SubServico_Familia")
+  UnidadeDeMedida   UnidadeDeMedida?  @relation(fields: [UnidadeDeMedidaId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_SubServico_Unidade")
+
+  @@index([Id], map: "IX_IdSubServico_Id_SubServico")
+}
+
+model Terceirizada {
+  Id                  Int                   @id(map: "PK_Terceirizadas") @default(autoincrement())
+  RazaoSocial         String?               @db.VarChar(50)
+  CNPJ                String?               @db.VarChar(18)
+  NomeFantasia        String?               @db.VarChar(255)
+  Logo                String?               @db.NVarChar(255)
+  CreatedAt           DateTime
+  UpdatedAt           DateTime?
+  logradouro          String?               @db.VarChar(150)
+  numero              String?               @db.VarChar(10)
+  complemento         String?               @db.VarChar(50)
+  bairro              String?               @db.VarChar(100)
+  cep                 String?               @db.Char(9)
+  municipio           String?               @db.VarChar(100)
+  uf                  String?               @db.Char(2)
+  Producao            Producao[]
+  ServicoParaTerceiro ServicoParaTerceiro[]
+
+  @@index([CNPJ], map: "IX_Terceirizada_Cnpj")
+}
+
+model TipoDocumento {
+  Id                 Int                  @id(map: "PK_IdTipoDeDoc") @default(autoincrement())
+  Sigla              String?              @unique(map: "UX_TipoDocumento_Sigla") @db.VarChar(50)
+  Descricao          String?              @db.VarChar(50)
+  CreatedAt          DateTime
+  UpdatedAt          DateTime?
+  Despesa            Despesa[]
+  DespesaConsorciada DespesaConsorciada[]
+  NotaFaturamento    NotaFaturamento[]
+}
+
+model Tributacao {
+  Id              Int             @id(map: "PK_Tributacao") @default(autoincrement())
+  Descricao       String?         @db.VarChar(255)
+  BaseCalculoIR   Decimal?        @db.Decimal(6, 5)
+  IR              Decimal?        @db.Decimal(6, 5)
+  AdicionalIR     Decimal?        @db.Decimal(6, 5)
+  BaseCalculoCSLL Decimal?        @db.Decimal(6, 5)
+  CSLL            Decimal?        @db.Decimal(6, 5)
+  COFINS          Decimal?        @db.Decimal(6, 5)
+  PIS             Decimal?        @db.Decimal(6, 5)
+  CreatedAt       DateTime
+  UpdatedAt       DateTime?
+  CentroDeCusto   CentroDeCusto[]
+  IDContrato      IDContrato[]
+}
+
+model UnidadeDeMedida {
+  Id         Int          @id(map: "PK__UnidadeD__3214EC07ED6A8516") @default(autoincrement())
+  Sigla      String       @db.VarChar(35)
+  CreatedAt  DateTime
+  UpdatedAt  DateTime?
+  Descricao  String?      @db.VarChar(60)
+  Produto    Produto[]
+  Servico    Servico[]
+  SubServico SubServico[]
+}
+
+model Usuario {
+  Id            Int          @id(map: "PK_Usuarios") @default(autoincrement())
+  NomeCompleto  String       @db.VarChar(100)
+  login         String       @db.VarChar(50)
+  SenhaHash     String       @db.VarChar(100)
+  Email         String?      @db.VarChar(100)
+  NivelAcessoId Int?
+  Ativo         Boolean?
+  DataCadastro  DateTime?    @db.DateTime
+  FotoPerfil    String?      @db.NVarChar(255)
+  CreatedAt     DateTime
+  UpdatedAt     DateTime?
+  NivelAcesso   NivelAcesso? @relation(fields: [NivelAcessoId], references: [Id], onDelete: NoAction, onUpdate: NoAction, map: "FK_Usuario_NivelAcesso")
+
+  @@index([login], map: "IX_Usuario_Login")
+}
+
+model Veiculo {
+  Id                         Int                @id(map: "PK_Veiculos") @default(autoincrement())
+  Placa                      String?            @db.VarChar(20)
+  TipoModelo                 String?            @db.VarChar(100)
+  AnoModeloFabricacao        String?            @db.VarChar(15)
+  ValorLocacao               Decimal?           @db.Decimal(18, 5)
+  CreatedAt                  DateTime
+  UpdatedAt                  DateTime?
+  MediaConsumoCombustivelMes Decimal?           @db.Decimal(18, 5)
+  CustoEquipamento           CustoEquipamento[]
+
+  @@index([Placa], map: "IX_Veiculo_Placa")
+}

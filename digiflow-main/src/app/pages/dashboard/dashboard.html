@@ -1,0 +1,156 @@
+@if (loading) {
+  <div class="loading-overlay">
+    <div class="loading-spinner"></div>
+    <span>Carregando dados...</span>
+  </div>
+}
+
+@if (!loading && loadError) {
+  <div class="error-overlay">
+    <div class="error-message">
+      <span class="error-icon">⚠️</span>
+      <span>{{ loadError }}</span>
+    </div>
+  </div>
+}
+
+@if (!loading && !loadError) {
+  <div class="dashboard">
+
+    <div class="acoes-topo">
+      <button class="btn-relatorio" (click)="irParaRelatorio()">
+        Relatório de Produção
+      </button>
+
+      <button class="btn-relatorio" (click)="irParaResumoObras()">
+        Resumo de Obras
+      </button>
+
+      <!-- <button
+        class="theme-toggle"
+        (click)="toggleTema()"
+        [attr.aria-label]="isDarkTheme ? 'Ativar tema claro' : 'Ativar tema escuro'">
+
+         <span class="theme-icon">
+            {{ isDarkTheme ? '☀️' : '🌙' }}
+          </span>
+
+      </button> -->
+    </div>
+
+    <h1>Resumo Faturamento Diário</h1>
+
+    <div class="cards">
+      @for (card of cards; track card.titulo) {
+        <div class="card">
+          <h3>{{ card.titulo }}</h3>
+          <p>{{ card.valor | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</p>
+        </div>
+      }
+    </div>
+
+    <div class="graficos">
+
+      <div class="grafico-card">
+        <h2>Faturamento Diário (R$)</h2>
+
+        @if (graficoDatasets.length > 0) {
+          <div class="canvas-wrapper">
+            <canvas
+              baseChart
+              [data]="{
+                labels: graficoLabels,
+                datasets: graficoDatasets
+              }"
+              [options]="chartOptions"
+              [type]="'line'">
+            </canvas>
+          </div>
+        }
+
+      </div>
+
+      <div class="pizza-card">
+        <h2>Composição do Faturamento</h2>
+
+        @if (pizzaDatasets.length > 0) {
+          <div class="canvas-wrapper">
+            <canvas
+              baseChart
+              [data]="{
+                labels: pizzaLabels,
+                datasets: pizzaDatasets
+              }"
+              [options]="pizzaOptions"
+              [type]="'doughnut'">
+            </canvas>
+          </div>
+        }
+
+      </div>
+
+    </div>
+
+    <div class="tabela-card">
+      <h2>Lançamentos</h2>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>C. Custo</th>
+            <th>Obra</th>
+            <th>Mão de Obra</th>
+            <th>Valor Faturado</th>
+            <th>Imposto Prev.</th>
+            <th>Custo Material</th>
+            <th>Custo MO</th>
+            <th>Custo Equip.</th>
+            <th>Resultado Prev.</th>
+            <th>% Lucro</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          @for (l of linhas; track l.data + l.maoDeObra) {
+
+            <tr>
+
+              <td>{{ formatarData(l.data) }}</td>
+              <td>{{ l.centroCusto }}</td>
+              <td>{{ l.obra }}</td>
+              <td>{{ l.maoDeObra }}</td>
+
+              <td>{{ l.valorFaturado | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</td>
+
+              <td>{{ l.impostoPrevisto | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</td>
+
+              <td>{{ l.custoMaterial | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</td>
+
+              <td>{{ l.custoEquipamento | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</td>
+
+              <td>{{ l.custoMaoDeObraEnsin | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</td>
+
+              <td>{{ l.custoMaoDeObraTerceirizada | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</td>
+
+              <td [ngClass]="l.resultadoPrevisto >=0 ? 'positivo':'negativo'">
+                {{ l.resultadoPrevisto | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}
+              </td>
+
+              <td [ngClass]="l.percentualLucro >=0 ? 'positivo':'negativo'">
+                {{ l.percentualLucro | percent:'1.2-2' }}
+              </td>
+
+            </tr>
+
+          }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+}

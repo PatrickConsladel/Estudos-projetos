@@ -1,0 +1,71 @@
+# ==========================================
+# 1. Compiled Output & Build Artifacts
+# ==========================================
+/dist
+/tmp
+/out-tsc
+/bazel-out
+/.angular/cache
+.sass-cache/
+
+# ==========================================
+# 2. Dependency Managers (Node)
+# ==========================================
+/node_modules
+/pnpm-lock.yaml
+/package-lock.json
+/yarn.lock
+
+# Logs de erro dos gerenciadores de pacotes
+*-debug.log*
+*-error.log*
+npm-debug.log
+yarn-error.log
+
+# ==========================================
+# 3. Environment Variables (Segurança!)
+# ==========================================
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# ==========================================
+# 4. IDEs and Editors
+# ==========================================
+.idea/
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+.history/*
+
+# Visual Studio Code (Mantendo as suas regras de compartilhamento de config)
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+!.vscode/mcp.json
+
+# ==========================================
+# 5. Testing & Coverage
+# ==========================================
+/coverage
+/.nyc_output
+/libpeerconnection.log
+testem.log
+/typings
+__screenshots__/
+.cypress/
+
+# ==========================================
+# 6. System Files
+# ==========================================
+.DS_Store
+Thumbs.db
+
+.claude/settings.local.json

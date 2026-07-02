@@ -1,0 +1,70 @@
+<div id="relatorio-pdf" class="relatorio-wrapper">
+
+  <!-- CABEÇALHO -->
+  <div class="cabecalho">
+    <img src="assets/logo-consorcio.png" />
+    <div class="titulo-bloco">
+      <h1>Relatório de Produção Diária</h1>
+      <h2>{{ nomeConsorcio }}</h2>
+    </div>
+    <div class="meta-bloco">
+      <p>Data Emissão - {{ dataEmissao }}</p>
+      <p>Medição Nº - {{ medicaoNumero }}</p>
+      <p>Período de Obras - {{ periodoObras }}</p>
+    </div>
+  </div>
+
+  <!-- TABELA -->
+  <table class="tabela-relatorio">
+    <thead>
+      <tr>
+        <th>Projeto</th>
+        <th>Os</th>
+        <th>Local</th>
+        <th>Data</th>
+        <th>Código Serviço</th>
+        <th>Descrição do Serviço</th>
+        <th>Descrição</th>
+        <th>Un</th>
+        <th>Quantidade Realizado</th>
+        <th>Preço Unit. Reajustado</th>
+        <th>Total Com Reajuste</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (item of itens; track item.projeto + item.os) {
+        <tr>
+          <td>{{ item.projeto }}</td>
+          <td>{{ item.os }}</td>
+          <td>{{ item.local }}</td>
+          <td>{{ item.data }}</td>
+          <td class="codigo">{{ item.codigoServico }}</td>
+          <td>{{ item.descricaoServico }}</td>
+          <td>{{ item.descricao }}</td>
+          <td>{{ item.un }}</td>
+          <td class="num">{{ item.quantidadeRealizado | number:'1.3-3':'pt-BR' }}</td>
+          <td class="num">{{ item.precoUnitReajustado | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</td>
+          <td class="num">{{ item.totalComReajuste | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <!-- TOTAIS -->
+  <div class="totais">
+    <p><strong>Faturamento Dia - {{ diaFaturamento }}</strong></p>
+    <p>Valor - {{ totalValor | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</p>
+    <p>Reajuste - {{ totalReajuste | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</p>
+    <p>Valor Com Reajuste - {{ totalComReajuste | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</p>
+  </div>
+
+  <!-- LOGO RODAPÉ -->
+  <div class="rodape">
+    <img src="assets/logo-digiflow.png" />
+    <p>1 / 2</p>
+  </div>
+
+</div>
+
+<!-- BOTÃO FORA DO RELATÓRIO -->
+<button class="btn-gerar" (click)="gerarPDF()">Gerar PDF</button>

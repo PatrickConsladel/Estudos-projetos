@@ -1,0 +1,10 @@
+<div class="header">
+    <h2>Dashboard</h2>
+
+    <button class="theme-toggle" mat-icon-button (click)="isDarkMode.set(!isDarkMode())">
+        <mat-icon class="theme-icon">
+            {{isDarkMode() ? 'dark_mode' : 'light_mode'}}
+        </mat-icon>
+    </button>
+
+</div>

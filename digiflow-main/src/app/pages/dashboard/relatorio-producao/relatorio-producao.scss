@@ -1,0 +1,72 @@
+.relatorio-wrapper {
+  background: #fff;
+  color: #000;
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  padding: 24px 32px;
+  width: 1100px; // largura fixa para A4 landscape
+}
+
+.cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 2px solid #000;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+}
+
+.titulo-bloco h1 { font-size: 18px; font-weight: bold; }
+.titulo-bloco h2 { font-size: 13px; font-weight: normal; }
+
+.meta-bloco { text-align: right; font-size: 11px; }
+
+.tabela-relatorio {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10px;
+}
+
+.tabela-relatorio th {
+  background: #fff;
+  border: 1px dashed #999;
+  padding: 6px 4px;
+  text-align: center;
+  font-weight: bold;
+}
+
+.tabela-relatorio td {
+  border-bottom: 1px dashed #ccc;
+  padding: 5px 4px;
+  vertical-align: top;
+}
+
+.codigo { color: #c00; font-weight: bold; }
+.num { text-align: right; }
+
+.totais {
+  margin-top: 24px;
+  text-align: right;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.rodape {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 24px;
+  border-top: 1px solid #ccc;
+  padding-top: 12px;
+}
+
+.btn-gerar {
+  margin: 24px;
+  padding: 12px 32px;
+  background: #3b82f6;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 15px;
+}

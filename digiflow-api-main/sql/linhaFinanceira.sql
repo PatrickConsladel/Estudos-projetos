@@ -1,0 +1,1 @@
+SELECT fc.Id, fc.MedicaoId, fc.ValorFaturado, ISNULL((SELECT SUM(mo.CustoTotal) FROM dbo.MaoDeObra mo WHERE mo.MedicaoId = fc.MedicaoId),0) AS MaoDeObra, fc.ValorFaturado - ISNULL((SELECT SUM(mo.CustoTotal) FROM dbo.MaoDeObra mo WHERE mo.MedicaoId = fc.MedicaoId),0) AS ResultadoPrevisto FROM dbo.FaturamentoConsorciada fc;

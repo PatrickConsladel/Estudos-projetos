@@ -1,0 +1,391 @@
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+}
+
+.card,
+.grafico-card,
+.pizza-card,
+.tabela-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  border-radius: 20px;
+  transition: all .25s ease;
+}
+
+.card {
+  padding: 24px;
+  min-height: 100px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  backdrop-filter: blur(10px);
+  position: relative;
+  overflow: hidden;
+}
+
+// ── FIX 4: border-color no hover usa variável, não cor fixa ─────────────────
+.card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 3px;
+  background: var(--accent);
+  opacity: .8;
+}
+
+.card:first-child::before {
+  width: 5px;
+}
+
+.card h3 {
+  color: var(--text-secondary-card);
+  font-size: 14px;
+  margin: 0;
+}
+
+.card p {
+  margin-top: 12px;
+  color: var(--text-primary);
+  font-weight: bold;
+  font-size: clamp(16px, 1.3vw, 18px);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: visible;
+}
+
+// ── FIX 6: botão usa variável --accent-blue definida no styles.scss ──────────
+.btn-relatorio {
+  height: 42px;
+
+  padding: 0 18px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255,255,255,.08),
+      rgba(255,255,255,.02)
+    ),
+    var(--accent-blue);
+
+  color: #fff;
+
+  border: 1px solid rgba(255,255,255,.08);
+
+  border-radius: 14px;
+
+  cursor: pointer;
+
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+
+  transition:
+    transform .2s ease,
+    filter .2s ease,
+    box-shadow .25s ease;
+
+  box-shadow:
+    0 8px 24px rgba(59,130,246,.22);
+}
+
+.btn-relatorio:hover {
+  transform: translateY(-1px);
+
+  filter: brightness(1.05);
+
+  box-shadow:
+    0 12px 30px rgba(59,130,246,.28);
+}
+
+.btn-relatorio:active {
+  transform: scale(.98);
+}
+
+.acoes-topo {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+
+  margin-bottom: 8px;
+}
+
+/* ─── CONTAINER DOS DOIS GRÁFICOS ─── */
+.graficos {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
+  align-items: stretch;
+}
+
+.grafico-card,
+.pizza-card {
+  padding: 24px;
+  min-width: 0;
+}
+
+.grafico-card h2,
+.pizza-card h2 {
+  color: var(--text-primary);
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.pizza-card .canvas-wrapper {
+  justify-content: center;
+  align-items: center;
+}
+
+.canvas-wrapper {
+  width: 100%;
+  height: 350px;
+  display: flex;
+}
+
+.canvas-wrapper canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+/* ─── TABELA ─── */
+.tabela-card {
+  padding: 24px;
+  overflow-x: auto;
+}
+
+.tabela-card h2 {
+  color: var(--text-primary);
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+table {
+  width: 100%;
+  min-width: 600px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+// ── FIX 3: thead usa variável, não cor fixa ──────────────────────────────────
+thead {
+  background: var(--bg-table-head);
+}
+
+// ── FIX 3: th e td usam variáveis ────────────────────────────────────────────
+th {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+th, td {
+  padding: 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-primary);
+}
+
+// ── FIX 3: hover da linha usa variável ───────────────────────────────────────
+tbody tr:hover {
+  background: var(--bg-table-hover);
+}
+
+// /* ─── SIDEBAR ─── */
+// .sidebar {
+//   background: var(--bg-sidebar);
+//   border-right: 1px solid rgba(255,255,255,.04);
+//   padding: 20px;
+// }
+
+// .sidebar a {
+//   color: var(--text-secondary);
+//   transition: .2s;
+// }
+
+// .sidebar a:hover {
+//   background: rgba(0,230,118,.08);
+//   color: var(--accent);
+//   border-radius: 12px;
+// }
+
+// .sidebar .active {
+//   background: rgba(0,230,118,.1);
+//   color: var(--accent);
+// }
+
+/* ─────────────────────────────────────────────
+   THEME TOGGLE — DIGIFLOW STYLE
+───────────────────────────────────────────── */
+
+// .theme-toggle {
+//   height: 42px;
+
+//   display: flex;
+//   align-items: center;
+//   gap: 10px;
+
+//   padding: 0 16px;
+
+//   border-radius: 14px;
+//   border: 1px solid var(--border);
+
+//   background:
+//     linear-gradient(
+//       180deg,
+//       rgba(255,255,255,0.03),
+//       rgba(255,255,255,0.01)
+//     ),
+//     var(--bg-card);
+
+//   color: var(--text-primary);
+
+//   cursor: pointer;
+
+//   font-family: inherit;
+//   font-size: 14px;
+//   font-weight: 600;
+
+//   transition:
+//     transform .2s ease,
+//     border-color .25s ease,
+//     background .25s ease,
+//     box-shadow .25s ease;
+
+//   backdrop-filter: blur(10px);
+
+//   box-shadow: var(--shadow);
+// }
+
+// .theme-toggle:hover {
+//   transform: translateY(-1px);
+
+//   border-color: var(--accent);
+
+//   box-shadow:
+//     0 0 0 1px rgba(0,230,118,.15),
+//     0 8px 24px rgba(0,230,118,.12);
+// }
+
+// .theme-toggle:active {
+//   transform: scale(.98);
+// }
+
+// .theme-icon {
+//   display: flex;
+//   align-items: center;
+//   justify-content: center;
+
+//   width: 22px;
+//   height: 22px;
+
+//   font-size: 15px;
+// }
+
+// .theme-text {
+//   letter-spacing: .2px;
+// }
+
+/* ─── LOADING ─── */
+.loading-overlay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 60vh;
+  color: var(--text-secondary);
+  font-size: 15px;
+}
+
+.loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+/* ─── ERROR ─── */
+.error-overlay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+}
+
+.error-message {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 24px;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 12px;
+  color: #ef4444;
+  font-size: 15px;
+  font-weight: 500;
+  max-width: 500px;
+}
+
+.error-icon {
+  font-size: 20px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ─── RESULTADO NA TABELA ─── */
+.positivo { color: #22c55e; font-weight: 600; }
+.negativo { color: #ef4444; font-weight: 600; }
+
+/* ─── RESPONSIVIDADE ─── */
+@media (max-width: 1100px) {
+  .graficos {
+    grid-template-columns: 1fr;
+  }
+
+  .grafico-card,
+  .pizza-card {
+    height: 320px;
+  }
+}
+
+
+
+@media (max-width: 768px) {
+  .dashboard { padding: 16px; }
+
+  .cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .cards {
+    grid-template-columns: 1fr;
+  }
+}

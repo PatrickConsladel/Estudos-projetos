@@ -1,0 +1,180 @@
+@if (loading) {
+  <div class="loading-overlay">
+    <div class="loading-spinner"></div>
+    <span>Carregando resumo de obras...</span>
+  </div>
+}
+
+@if (!loading && loadError) {
+  <div class="error-overlay">
+    <div class="error-message">
+      <span class="error-icon">!</span>
+      <span>{{ loadError }}</span>
+    </div>
+  </div>
+}
+
+@if (!loading && !loadError) {
+  <main class="resumo-obras">
+    <header class="cabecalho">
+      <div>
+        <span class="eyebrow">Relatório</span>
+        <h1>Resumo de Obras</h1>
+        <p>Consolidação por obra dos lançamentos e custos.</p>
+      </div>
+
+      <div class="acoes">
+        <button class="btn-secundario" type="button" (click)="irParaDashboard()">
+          Voltar ao Dashboard
+        </button>
+        <button class="btn-secundario" type="button" (click)="carregarDados()">
+          Atualizar dados
+        </button>
+        @if (filtroAtivo()) {
+          <button class="btn-limpar-filtro" type="button" (click)="limparFiltro()">
+            Limpar filtro
+          </button>
+        }
+      </div>
+    </header>
+
+    @if (obras.length > 0) {
+      <section class="filtro-secao">
+        <div class="filtros-linha">
+          <mat-form-field appearance="outline" class="filtro-grupo">
+            <mat-label>Data</mat-label>
+            <input matInput [matAutocomplete]="autoData" [(ngModel)]="filtroData" (input)="filtrarOpcoesData($event.target.value)" (keydown.enter)="aplicarFiltro()" placeholder="Selecione ou digite..." />
+            <mat-autocomplete #autoData="matAutocomplete" (optionSelected)="filtroData = $event.option.value; aplicarFiltro()">
+              @for (opcao of filtroOpcoesDataFiltrado; track opcao.valor) {
+                <mat-option [value]="opcao.valor">{{ opcao.label }}</mat-option>
+              }
+            </mat-autocomplete>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="filtro-grupo">
+            <mat-label>Medição ID</mat-label>
+            <input matInput [matAutocomplete]="autoMedicao" [value]="filtroMedicaoIdStr" (input)="filtroMedicaoIdStr = $event.target.value; filtrarOpcoesMedicao($event.target.value)" (keydown.enter)="aplicarFiltro()" placeholder="Selecione ou digite..." />
+            <mat-autocomplete #autoMedicao="matAutocomplete" (optionSelected)="filtroMedicaoId = $event.option.value ? +$event.option.value : null; aplicarFiltro()">
+              @for (opcao of filtroOpcoesMedicaoFiltrado; track opcao.valor) {
+                <mat-option [value]="opcao.valor">{{ opcao.label }}</mat-option>
+              }
+            </mat-autocomplete>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="filtro-grupo">
+            <mat-label>Obra</mat-label>
+            <input matInput [matAutocomplete]="autoObra" [(ngModel)]="filtroObra" (input)="filtrarObras($event.target.value)" (keydown.enter)="aplicarFiltro()" placeholder="Selecione ou digite..." />
+            <mat-autocomplete #autoObra="matAutocomplete" (optionSelected)="filtroObra = $event.option.value; aplicarFiltro()">
+              @for (opcao of filtroOpcoesObraFiltrado; track opcao.valor) {
+                <mat-option [value]="opcao.valor">{{ opcao.label }}</mat-option>
+              }
+            </mat-autocomplete>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="filtro-grupo">
+            <mat-label>Projeto</mat-label>
+            <input matInput [matAutocomplete]="autoProjeto" [(ngModel)]="filtroProjeto" (input)="filtrarProjetos($event.target.value)" (keydown.enter)="aplicarFiltro()" placeholder="Selecione ou digite..." />
+            <mat-autocomplete #autoProjeto="matAutocomplete" (optionSelected)="filtroProjeto = $event.option.value; aplicarFiltro()">
+              @for (opcao of filtroOpcoesProjetoFiltrado; track opcao.valor) {
+                <mat-option [value]="opcao.valor">{{ opcao.label }}</mat-option>
+              }
+            </mat-autocomplete>
+          </mat-form-field>
+        </div>
+      </section>
+
+      <section class="cards">
+        <article class="card">
+          <h3>Obras apuradas</h3>
+          <p>{{ totais.obras }}</p>
+        </article>
+
+        <article class="card destaque">
+          <h3>Valor faturado</h3>
+          <p>{{ totais.valorFaturado | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</p>
+        </article>
+
+        <article class="card">
+          <h3>Resultado</h3>
+          <p [ngClass]="totais.resultado >= 0 ? 'positivo' : 'negativo'">
+            {{ totais.resultado | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}
+          </p>
+        </article>
+
+        <article class="card">
+          <h3>Custo total</h3>
+          <p>{{ totais.custoTotal | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</p>
+        </article>
+      </section>
+
+      @if (obrasFiltradas.length > 0) {
+        <section class="tabela-card">
+          <div class="titulo-tabela">
+            <div>
+              <span class="eyebrow">Detalhamento</span>
+              <h2>Obras por medição</h2>
+            </div>
+            <span class="contador">{{ obrasFiltradas.length }} obra(s)</span>
+          </div>
+
+          <div class="tabela-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Obra</th>
+                  <th>Projeto</th>
+                  <th>Data</th>
+                  <th>Medição ID</th>
+                  <th>Lançamentos</th>
+                  <th>Valor Faturado</th>
+                  <th>Custo Total</th>
+                  <th>Resultado</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                @for (obra of obrasPaginadas; track obra.medicaoId) {
+                  <tr>
+                    <td class="obra">{{ obra.obra }}</td>
+                    <td>{{ obra.nomeProjeto }}</td>
+                    <td>{{ formatarData(obra.data) }}</td>
+                    <td>{{ obra.medicaoId }}</td>
+                    <td>{{ obra.totalLancamentos }}</td>
+                    <td>{{ obra.valorFaturado | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</td>
+                    <td>{{ obra.custoTotal | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</td>
+                    <td [ngClass]="obra.resultado >= 0 ? 'positivo' : 'negativo'">
+                      {{ obra.resultado | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          @if (obrasFiltradas.length > pageSize) {
+            <mat-paginator
+              [length]="obrasFiltradas.length"
+              [pageSize]="pageSize"
+              [pageSizeOptions]="pageSizeOptions"
+              (page)="onPageChange($event)"
+            ></mat-paginator>
+          }
+        </section>
+      }
+
+      @if (obras.length > 0 && obrasFiltradas.length === 0) {
+        <section class="estado-vazio">
+          <h2>Nenhuma obra encontrada com os filtros aplicados</h2>
+          <p>Selecione outros filtros ou limpe o filtro.</p>
+        </section>
+      }
+    }
+
+    @if (obras.length === 0) {
+      <section class="estado-vazio">
+        <h2>Nenhuma obra registrada</h2>
+        <p>Assim que houver lançamentos, o resumo aparecerá aqui.</p>
+      </section>
+    }
+  </main>
+}

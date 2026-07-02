@@ -1,0 +1,183 @@
+@if (loading) {
+  <div class="loading-overlay">
+    <div class="loading-spinner"></div>
+    <span>Carregando relatório diário...</span>
+  </div>
+}
+
+@if (!loading && loadError) {
+  <div class="error-overlay">
+    <div class="error-message">
+      <span class="error-icon">!</span>
+      <span>{{ loadError }}</span>
+    </div>
+  </div>
+}
+
+@if (!loading && !loadError) {
+  <main class="relatorio-diario">
+    <header class="cabecalho">
+      <div>
+        <span class="eyebrow">Resumo executivo</span>
+        <h1>Relatório Diário de Faturamento</h1>
+        <p>Consolidação por data dos lançamentos, custos e resultado previsto.</p>
+      </div>
+
+      <div class="acoes">
+        <button class="btn-secundario" type="button" (click)="irParaDashboard()">
+          Voltar ao Dashboard
+        </button>
+        <button class="btn-secundario" type="button" (click)="carregarResumo()">
+          Atualizar dados
+        </button>
+        @if (dataFiltro) {
+          <button class="btn-limpar-filtro" type="button" (click)="limparFiltro()">
+            Limpar filtro
+          </button>
+        }
+      </div>
+    </header>
+
+    @if (resumoDias.length > 0) {
+      <section class="filtro-secao">
+        <label class="filtro-label" for="filtroData">Filtrar por data</label>
+        <input
+          id="filtroData"
+          class="filtro-input"
+          type="date"
+          [value]="dataFiltroInput"
+          (change)="aoMudarFiltro($event)"
+        />
+      </section>
+    }
+
+    @if (resumoDias.length === 0) {
+      <section class="estado-vazio">
+        <h2>Nenhum lançamento encontrado</h2>
+        <p>Assim que o faturamento diário for registrado, o resumo aparecerá aqui.</p>
+      </section>
+    }
+
+    @if (resumoDiasFiltrado.length > 0) {
+      <section class="cards">
+        <article class="card">
+          <h3>Dias apurados</h3>
+          <p>{{ totais.dias }}</p>
+          <span>{{ totais.lancamentos }} lançamentos</span>
+        </article>
+
+        <article class="card destaque">
+          <h3>Total faturado</h3>
+          <p>{{ totais.valorFaturado | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</p>
+          <span>Base consolidada do período</span>
+        </article>
+
+        <article class="card">
+          <h3>Resultado previsto</h3>
+          <p [ngClass]="totais.resultadoPrevisto >= 0 ? 'positivo' : 'negativo'">
+            {{ totais.resultadoPrevisto | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}
+          </p>
+          <span>Margem {{ totais.margem | percent:'1.2-2' }}</span>
+        </article>
+      </section>
+
+      <section class="painel-executivo">
+        <article class="bloco-principal">
+          <span class="eyebrow">{{ dataFiltro ? 'Dia selecionado' : 'Dia mais recente' }}</span>
+          <h2>{{ formatarData(diaDestaque?.data) }}</h2>
+
+          <div class="metricas-dia">
+            <div>
+              <small>Faturado</small>
+              <strong>{{ diaDestaque?.valorFaturado | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</strong>
+            </div>
+            <div>
+              <small>Resultado</small>
+              <strong [ngClass]="(diaDestaque?.resultadoPrevisto ?? 0) >= 0 ? 'positivo' : 'negativo'">
+                {{ diaDestaque?.resultadoPrevisto | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}
+              </strong>
+            </div>
+            <div>
+              <small>Margem</small>
+              <strong>{{ diaDestaque?.margem | percent:'1.2-2' }}</strong>
+            </div>
+          </div>
+        </article>
+
+        <article class="insight-card">
+          <h3>Melhor resultado</h3>
+          <strong>{{ formatarData(melhorResultado?.data) }}</strong>
+          <p>{{ melhorResultado?.resultadoPrevisto | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</p>
+        </article>
+
+        <article class="insight-card">
+          <h3>Pior resultado</h3>
+          <strong>{{ formatarData(piorResultado?.data) }}</strong>
+          <p class="negativo">{{ piorResultado?.resultadoPrevisto | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</p>
+        </article>
+      </section>
+
+      <section class="tabela-card">
+        <div class="titulo-tabela">
+          <div>
+            <span class="eyebrow">Detalhamento</span>
+            <h2>Resumo por dia</h2>
+          </div>
+          <span class="contador">{{ resumoDiasFiltrado.length }} dia(s)</span>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Lançamentos</th>
+              <th>Valor Faturado</th>
+              <th>Custo Total</th>
+              <th>Resultado</th>
+              <th>Margem</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (dia of resumoDiasPaginado; track dia.data) {
+              <tr>
+                <td class="data">{{ formatarData(dia.data) }}</td>
+                <td>{{ dia.lancamentos }}</td>
+                <td>{{ dia.valorFaturado | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</td>
+                <td>{{ dia.custoTotal | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</td>
+                <td [ngClass]="dia.resultadoPrevisto >= 0 ? 'positivo' : 'negativo'">
+                  {{ dia.resultadoPrevisto | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}
+                </td>
+                <td [ngClass]="dia.margem >= 0 ? 'positivo' : 'negativo'">
+                  {{ dia.margem | percent:'1.2-2' }}
+                </td>
+                <td>
+                  <span class="status" [ngClass]="statusDoDia(dia)">
+                    {{ dia.resultadoPrevisto >= 0 ? 'Saudável' : 'Atenção' }}
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+
+        @if (resumoDiasFiltrado.length > pageSize) {
+          <mat-paginator
+            [length]="resumoDiasFiltrado.length"
+            [pageSize]="pageSize"
+            [pageSizeOptions]="pageSizeOptions"
+            (page)="onPageChange($event)"
+          ></mat-paginator>
+        }
+      </section>
+    }
+
+    @if (resumoDias.length > 0 && resumoDiasFiltrado.length === 0) {
+      <section class="estado-vazio">
+        <h2>Nenhum lançamento encontrado para essa data</h2>
+        <p>Selecione outra data ou limpe o filtro.</p>
+      </section>
+    }
+  </main>
+}

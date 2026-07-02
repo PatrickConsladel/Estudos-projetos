@@ -1,0 +1,151 @@
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+
+<div class="container">
+      <div class="sidebar" [class.active]="sidebarCollapsed">
+        <div class="menu-btn" (click)="toggleSidebar()">
+          <i class="bi bi-chevron-compact-left"></i>
+        </div>
+        <div class="head">
+          <div class="user-img">
+            <img src="user.jpg" alt="" />
+          </div>
+          <div class="user-details">
+            <p class="title">digiFlow</p>
+            <p class="name">CLD</p>
+          </div>
+        </div>
+        <div class="nav">
+          <div class="menu">
+            <p class="title">Main</p>
+            <ul>
+
+    <!-- DashBoard -->
+              <!-- <li>
+                <a href="#">
+                  <i class="icon ph-bold ph-house-simple"></i>
+                  <span class="text">Dashboard</span>
+                </a>
+              </li> -->
+
+    <!-- DashBoard -->
+              <li [class.active]="activeMenu === 1">
+               <a href="#" (click)="toggleMenu(1); $event.preventDefault()">
+                  <i class="icon bi bi-bar-chart"></i>
+                  <span class="text">Dashboard</span>
+                  <i class="arrow bi bi-chevron-down"></i>
+                </a>
+<ul class="sub-menu" [class.show]="activeMenu === 1">
+                   <li routerLinkActive="active"><a routerLink="/Dashboard">Faturamento Diário</a></li>
+                   <li routerLinkActive="active"><a routerLink="/ResumoFaturamentoDiario">Resumo Faturamento Diário</a></li>
+                   <li routerLinkActive="active"><a routerLink="/ResumoObras">Resumo de Obras</a></li>
+                 </ul>
+              </li>
+
+                <!-- <li [class.active]="activeMenu === 1">
+                  <a (click)="toggleMenu(1)">
+                    <i class="icon ph-bold ph-user"></i>
+                    <span class="text">Dashboard</span>
+                    <i class="arrow bi bi-chevron-down"></i>
+                  </a>
+
+                  <ul class="sub-menu" [class.show]="activeMenu === 1">
+                    <li routerLinkActive="active">
+                      <a routerLink="/faturamento">Faturamento</a>
+                    </li>
+
+                    <li routerLinkActive="active">
+                      <a routerLink="/producaodiaria">Produção Diária</a>
+                    </li>
+                  </ul>
+                </li> -->
+
+
+
+
+
+    <!-- Posts -->
+              <!-- <li>
+                <a href="#">
+                  <i class="icon ph-bold ph-file-text"></i>
+                  <span class="text">Posts</span>
+                </a>
+              </li> -->
+
+    <!-- Schedules -->
+              <!-- <li>
+                <a href="#">
+                  <i class="icon ph-bold ph-calendar-blank"></i>
+                  <span class="text">Schedules</span>
+                </a>
+              </li> -->
+
+
+    <!-- INCOME -->
+              <!-- <li [class.active]="activeMenu === 2"> -->
+                 <!-- <a href="#" (click)="toggleMenu(2); $event.preventDefault()">
+                  <i class="icon ph-bold ph-chart-bar"></i>
+                  <span class="text">Income</span>
+                  <i class="arrow bi bi-chevron-down"></i>
+                </a>
+                <ul class="sub-menu" [class.show]="activeMenu === 2">
+                  <li>
+                    <a href="#">
+                      <span class="text">Earnings</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#">
+                      <span class="text">Funds</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#">
+                      <span class="text">Declines</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#">
+                      <span class="text">Payouts</span>
+                    </a>
+                  </li> -->
+                <!-- </ul> -->
+              <!-- </li> -->
+
+
+            </ul>
+          </div>
+
+
+          <div class="menu">
+            <p class="title">Settings</p>
+            <ul>
+              <li>
+                <a href="#">
+                  <i class="icon bi bi-gear"></i>
+                  <span class="text">Settings</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="menu">
+          <p class="title">Account</p>
+          <ul>
+            <li>
+              <a href="#">
+                <i class="icon bi bi-info-circle"></i>
+                <span class="text">Help</span>
+              </a>
+            </li>
+            <li>
+              <a href="#">
+                <i class="icon bi bi-box-arrow-in-left"></i>
+                <span class="text">Logout</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+
